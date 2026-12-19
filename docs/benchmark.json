@@ -1,0 +1,640 @@
+{
+  "browser": "158.0.8127.89",
+  "correctOffsets": 54,
+  "exactPng": 6,
+  "runs": [
+    {
+      "mode": "chat",
+      "viewport": [
+        390,
+        844
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        415,
+        473,
+        513
+      ],
+      "detected": [
+        415,
+        473,
+        513
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": true,
+      "maxChannelDifference": 0
+    },
+    {
+      "mode": "chat",
+      "viewport": [
+        390,
+        844
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        415,
+        473,
+        513
+      ],
+      "detected": [
+        415,
+        473,
+        513
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "chat",
+      "viewport": [
+        768,
+        980
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        514,
+        503,
+        533
+      ],
+      "detected": [
+        514,
+        503,
+        533
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": true,
+      "maxChannelDifference": 0
+    },
+    {
+      "mode": "chat",
+      "viewport": [
+        768,
+        980
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        514,
+        503,
+        533
+      ],
+      "detected": [
+        514,
+        503,
+        533
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "chat",
+      "viewport": [
+        1280,
+        820
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        381,
+        428,
+        429
+      ],
+      "detected": [
+        381,
+        428,
+        429
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": true,
+      "maxChannelDifference": 0
+    },
+    {
+      "mode": "chat",
+      "viewport": [
+        1280,
+        820
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        381,
+        428,
+        429
+      ],
+      "detected": [
+        381,
+        428,
+        429
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        415,
+        473,
+        513
+      ],
+      "detected": [
+        415,
+        473,
+        513
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": true,
+      "maxChannelDifference": 0
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        415,
+        473,
+        513
+      ],
+      "detected": [
+        415,
+        473,
+        513
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        768,
+        980
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        514,
+        503,
+        533
+      ],
+      "detected": [
+        514,
+        503,
+        533
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": true,
+      "maxChannelDifference": 0
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        768,
+        980
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        514,
+        503,
+        533
+      ],
+      "detected": [
+        514,
+        503,
+        533
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        1280,
+        820
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        381,
+        428,
+        429
+      ],
+      "detected": [
+        381,
+        428,
+        429
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": true,
+      "maxChannelDifference": 0
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        1280,
+        820
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        381,
+        428,
+        429
+      ],
+      "detected": [
+        381,
+        428,
+        429
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        390,
+        844
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        415,
+        473,
+        513
+      ],
+      "detected": [
+        415,
+        473,
+        513
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": false,
+      "maxChannelDifference": 1
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        390,
+        844
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        415,
+        473,
+        513
+      ],
+      "detected": [
+        415,
+        473,
+        513
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        768,
+        980
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        514,
+        503,
+        533
+      ],
+      "detected": [
+        514,
+        503,
+        533
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": false,
+      "maxChannelDifference": 1
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        768,
+        980
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        514,
+        503,
+        533
+      ],
+      "detected": [
+        514,
+        503,
+        533
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        1280,
+        820
+      ],
+      "encoding": "png",
+      "start": 0,
+      "expected": [
+        381,
+        428,
+        429
+      ],
+      "detected": [
+        381,
+        428,
+        429
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": false,
+      "maxChannelDifference": 1
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        1280,
+        820
+      ],
+      "encoding": "jpeg",
+      "start": 0,
+      "expected": [
+        381,
+        428,
+        429
+      ],
+      "detected": [
+        381,
+        428,
+        429
+      ],
+      "states": [
+        "matched",
+        "matched",
+        "matched"
+      ],
+      "exactPixels": null,
+      "maxChannelDifference": null
+    }
+  ],
+  "disjointIntact": 18,
+  "disjointControls": [
+    {
+      "mode": "chat",
+      "viewport": [
+        390,
+        844
+      ],
+      "offsets": [
+        0,
+        1600,
+        3130,
+        350
+      ],
+      "results": [
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "chat",
+      "viewport": [
+        1280,
+        820
+      ],
+      "offsets": [
+        0,
+        1600,
+        3130,
+        350
+      ],
+      "results": [
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "offsets": [
+        0,
+        1600,
+        3130,
+        350
+      ],
+      "results": [
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "dark",
+      "viewport": [
+        1280,
+        820
+      ],
+      "offsets": [
+        0,
+        1600,
+        3130,
+        350
+      ],
+      "results": [
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        390,
+        844
+      ],
+      "offsets": [
+        0,
+        1600,
+        3130,
+        350
+      ],
+      "results": [
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "cards",
+      "viewport": [
+        1280,
+        820
+      ],
+      "offsets": [
+        0,
+        1600,
+        3130,
+        350
+      ],
+      "results": [
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ],
+        [
+          "unmatched",
+          0
+        ]
+      ]
+    }
+  ]
+}

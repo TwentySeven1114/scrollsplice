@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf9f5">
+<meta name="description" content="Stitch overlapping screenshots locally, cover private details and cut long images into readable pages. One offline HTML file.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%235d45e8'/%3E%3Cpath d='M10 10H30V16H10ZM10 23H30V29H10Z' fill='white'/%3E%3C/svg%3E">
+<title>ScrollSplice — Screenshot stitcher</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header><div class="frame bar">
+<button class="brand" id="brand" aria-label="ScrollSplice"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#6047e7"/><path fill="white" d="M9 8H31V13L26 18H9ZM31 32H9V27L14 22H31Z"/><path stroke="#d9fc72" stroke-width="3" d="M8 24L19 16L22 24L32 16"/></svg>ScrollSplice</button>
+<nav>
+<button id="help" data-zh="使用指南">How it works</button>
+<button id="offline"><i data-icon="download"></i><span data-zh="下载离线版">Save offline</span></button>
+<button id="lang" data-zh="EN">中文</button>
+<a class="git" href="https://github.com/TwentySeven1114/scrollsplice" target="_blank" rel="noopener noreferrer"><i data-icon="star"></i><span>GitHub</span></a>
+</nav></div></header>
+<main class="frame" id="home">
+<div class="hero">
+<section class="intro">
+<div class="eyebrow"><i data-icon="lock"></i><span data-zh="本机处理 · 无需上传">On-device · No uploads</span></div>
+<h1><span data-zh="多张截图，">Many shots.</span><br><em data-zh="一张长图。">One scroll.</em></h1>
+<p class="lead" data-zh="自动消除滚动截图的重复部分。遮住隐私，拼成长图，或按内容切成方便阅读的小图。">Join overlapping screenshots, cover private details and split long images into readable pages.</p>
+<div id="drop">
+<button class="primary" id="choose"><i data-icon="add"></i><span data-zh="选择截图">Choose screenshots</span></button>
+<p class="hint"><span data-zh="也可拖入图片或粘贴">or drop images here · paste with</span> <kbd id="shortcut">Ctrl V</kbd></p>
+</div>
+<div class="smallnote" data-zh="支持 PNG、JPG、WebP · 一张也能分段或打码">PNG, JPG, WebP · One image works for splitting, too.</div>
+</section>
+<section class="stage">
+<div class="demotop"><span class="tiny" data-zh="拼接预览">STITCH PREVIEW</span><span class="live"><b></b><span data-zh="内置样例">Sample</span></span></div>
+<div class="art" id="art"></div>
+<button id="sample" class="dark"><i data-icon="play"></i><span data-zh="用这 3 张图体验">Try these 3 screenshots</span><i data-icon="arrow"></i></button>
+</section></div>
+<div class="usecases">
+<div><i data-icon="join"></i><div><strong data-zh="找出重复内容">Find the overlap</strong><p data-zh="检查接缝，微调顶部与底部。">Review each seam and fine-tune the edges.</p></div></div>
+<div><i data-icon="mask"></i><div><strong data-zh="遮住隐私">Hide sensitive details</strong><p data-zh="涂黑私密文字，导出时固定到像素。">Burn opaque blocks into the exported pixels.</p></div></div>
+<div><i data-icon="split"></i><div><strong data-zh="按需分页">Split at quiet lines</strong><p data-zh="在留白处优先断开，导出图片或 PDF。">Prefer blank rows for image sets or PDF pages.</p></div></div>
+</div>
+</main>
+<section id="studio" hidden>
+<div class="toolbar">
+<div class="tools"><button id="clear" class="soft"><i data-icon="back"></i><span data-zh="新建">New</span></button><button id="undo" aria-label="Undo"><i data-icon="undo"></i></button><button id="redo" aria-label="Redo"><i data-icon="redo"></i></button></div>
+<div class="summary" id="summary"></div>
+<button class="primary" id="export"><i data-icon="download"></i><span data-zh="导出">Export</span></button>
+</div>
+<div class="workspace">
+<aside id="sources">
+<div class="sectionhead"><strong id="sourceHeading"></strong><button id="reverse"><i data-icon="reverse"></i><span data-zh="倒序">Reverse</span></button></div>
+<div id="list"></div>
+<button id="append" class="soft wide"><i data-icon="add"></i><span data-zh="添加截图">Add screenshots</span></button>
+<div class="pair"><button id="auto" class="soft" data-zh="重新匹配">Auto-match</button><button id="stack" class="soft" data-zh="直接堆叠">Stack</button></div>
+<p class="fine" data-zh="按从上到下的顺序排列。重排、添加、删除或重新匹配会重置裁剪、手动接缝和遮挡。">Order from top to bottom. Changing the set, order or matching mode resets crops, manual seams and covers.</p>
+</aside>
+<div class="viewer">
+<div id="viewport"><div id="preview"><div id="slices"></div><div id="seams"></div><div id="masks"></div></div></div>
+<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="fit" data-zh="适宽">Fit</button><button id="plus" aria-label="Zoom in">+</button><span></span><button id="guides" data-zh="接缝线">Guides</button></div>
+</div>
+<aside id="inspector">
+<div class="tabs"><button id="joinTab" data-zh="接缝">Seams</button><button id="cropTab" data-zh="裁剪">Crop</button><button id="maskTab" data-zh="打码">Cover</button></div>
+<div id="panel"></div>
+</aside>
+</div>
+</section>
+<input hidden type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple>
+<dialog id="dialog"><div class="sectionhead"><h2 id="title"></h2><button id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<div id="busy" hidden><div><div class="spinner"></div><span id="activity"></span></div></div>
+<script>/* SCRIPT */</script>
+</body></html>

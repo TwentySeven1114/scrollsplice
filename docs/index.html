@@ -1,0 +1,2607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf9f5">
+<meta name="description" content="Stitch overlapping screenshots locally, cover private details and cut long images into readable pages. One offline HTML file.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%235d45e8'/%3E%3Cpath d='M10 10H30V16H10ZM10 23H30V29H10Z' fill='white'/%3E%3C/svg%3E">
+<title>ScrollSplice — Screenshot stitcher</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #191b32;
+  --gray: #626678;
+  --violet: #6047e7;
+  --line: #dfdfdf;
+  --paper: #faf9f5;
+  --pale: #eeebff;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    'Microsoft YaHei',
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--violet);
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button,
+a.git {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  cursor: pointer;
+  color: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: none;
+  border: 1px solid transparent;
+  text-decoration: none;
+  line-height: 1.35;
+}
+button:hover,
+a.git:hover {
+  background: #191b320a;
+}
+button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #fb7645;
+  outline-offset: 2px;
+}
+button.primary {
+  background: var(--violet);
+  color: #fff;
+  padding: 12px 20px;
+}
+button.primary:hover {
+  background: #5037cf;
+}
+button.dark {
+  background: var(--ink);
+  color: white;
+}
+button.dark:hover {
+  background: #343755;
+}
+button.soft,
+a.git {
+  border-color: var(--line);
+  background: white;
+}
+button.soft:hover {
+  border-color: #aaa5c9;
+}
+button.wide {
+  width: 100%;
+}
+button[aria-pressed='true'] {
+  background: var(--pale);
+  color: #4c33cf;
+}
+i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-style: normal;
+}
+i svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.frame {
+  width: min(1170px, 90%);
+  margin: auto;
+}
+.bar,
+.brand,
+nav,
+.eyebrow,
+.tools,
+.toolbar,
+.sectionhead,
+.tabs,
+.pair,
+.row,
+.zoom,
+.demotop,
+.live {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.toolbar,
+.sectionhead,
+.row,
+.demotop {
+  justify-content: space-between;
+}
+.bar {
+  height: 82px;
+  border-bottom: 1px solid #e4e3de;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.1px;
+  padding: 0;
+  gap: 10px;
+}
+.brand svg {
+  width: 37px;
+}
+nav {
+  gap: 10px;
+}
+a.git {
+  border-radius: 26px;
+  padding: 9px 16px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.02fr;
+  gap: 7%;
+  align-items: center;
+  padding: clamp(38px, 6vh, 78px) 0;
+}
+.eyebrow,
+.live {
+  width: fit-content;
+  border-radius: 20px;
+  font-size: 13px;
+  gap: 7px;
+  font-weight: 650;
+}
+.eyebrow {
+  background: #e1f4df;
+  color: #185541;
+  padding: 7px 12px;
+}
+.eyebrow svg {
+  width: 16px;
+  height: 16px;
+}
+h1 {
+  font-size: clamp(50px, 6.5vw, 88px);
+  letter-spacing: -0.065em;
+  line-height: 1.01;
+  margin: 26px 0 20px;
+  font-weight: 780;
+}
+h1 em {
+  font-style: normal;
+  color: var(--violet);
+}
+:lang(zh-CN) h1 {
+  font-size: clamp(48px, 6vw, 74px);
+  line-height: 1.17;
+  letter-spacing: -0.05em;
+}
+.lead {
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.55;
+  color: #515467;
+  max-width: 455px;
+}
+#drop {
+  margin-top: 30px;
+  border: 1.6px dashed #bab4d7;
+  border-radius: 19px;
+  padding: 23px 14px 19px;
+  text-align: center;
+  background: #fff;
+  max-width: 470px;
+}
+.dragging #drop {
+  border-color: var(--violet);
+  background: var(--pale);
+}
+.dragging::after {
+  content: '↓';
+  position: fixed;
+  inset: 10px;
+  border: 4px dashed var(--violet);
+  background: #eeebffdb;
+  display: grid;
+  place-items: center;
+  z-index: 30;
+  font-size: 100px;
+  color: var(--violet);
+  pointer-events: none;
+}
+#choose {
+  padding: 15px 27px;
+  font-size: 17px;
+  border-radius: 13px;
+  box-shadow: 0 4px 7px #432b9b20;
+}
+#choose svg {
+  width: 21px;
+  height: 21px;
+}
+.hint,
+.smallnote,
+.fine {
+  color: var(--gray);
+  font-size: 13px;
+}
+.hint,
+.smallnote {
+  margin-top: 13px;
+}
+.smallnote {
+  max-width: 470px;
+  text-align: center;
+}
+kbd {
+  border: 1px solid var(--line);
+  padding: 2px 5px;
+  border-radius: 5px;
+  font: 12px monospace;
+}
+.stage {
+  border-radius: 29px;
+  background:
+    radial-gradient(#c6c0ed 0.85px, transparent 1px) 0 0/16px 16px,
+    #e9e7fc;
+  border: 1px solid #dcdbef;
+  display: grid;
+  justify-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 23px 0 28px;
+}
+.demotop {
+  width: 90%;
+  z-index: 1;
+}
+.tiny {
+  font:
+    700 12px Consolas,
+    monospace;
+  letter-spacing: 1.6px;
+  color: #535078;
+}
+.live {
+  padding: 5px 12px;
+  font-size: 12px;
+  background: white;
+  color: #504d67;
+}
+.live b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #36ae76;
+}
+.art {
+  width: 100%;
+  aspect-ratio: 1.18;
+  position: relative;
+  cursor: pointer;
+}
+.art canvas {
+  position: absolute;
+  border-radius: 8%/5%;
+  box-shadow:
+    0 8px 18px #28204d26,
+    0 1px 2px #28204d26;
+  outline: 3px solid #fff;
+}
+.art .full {
+  width: 23%;
+  top: 7%;
+  right: 14%;
+  border-radius: 9%/3%;
+}
+.art .piece {
+  width: 26%;
+  left: 13%;
+}
+.art .p0 {
+  top: 5%;
+  transform: rotate(-6deg);
+}
+.art .p1 {
+  top: 28%;
+  left: 16%;
+  transform: rotate(-1deg);
+}
+.art .p2 {
+  top: 51%;
+  transform: rotate(5deg);
+}
+.arrow {
+  position: absolute;
+  left: 44%;
+  top: 43%;
+  width: 12%;
+  aspect-ratio: 1;
+  background: #dafe80;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+  border: 1px solid var(--ink);
+  box-shadow: 2px 2px var(--ink);
+}
+.arrow svg {
+  width: 56%;
+  height: 56%;
+}
+.stitch {
+  position: absolute;
+  width: 29%;
+  right: 11%;
+  border-top: 2px dashed #5035d2;
+}
+.stitch b {
+  display: grid;
+  place-items: center;
+  background: var(--violet);
+  width: 22px;
+  height: 22px;
+  border-radius: 100%;
+  color: white;
+  float: right;
+  margin: -12px -8px 0 0;
+  font-size: 12px;
+}
+#sample {
+  padding: 14px 21px;
+  gap: 12px;
+  font-size: 15px;
+  border-radius: 13px;
+}
+.usecases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  padding: 29px 0 42px;
+  border-top: 1px solid var(--line);
+}
+.usecases > div {
+  display: flex;
+  gap: 14px;
+}
+.usecases i {
+  width: 39px;
+  height: 39px;
+  background: #eae6fb;
+  border-radius: 12px;
+  color: #6146d9;
+}
+.usecases > div:nth-child(2) i {
+  background: #fae6d9;
+  color: #ac4a23;
+}
+.usecases > div:last-child i {
+  background: #dff1e5;
+  color: #19735c;
+}
+.usecases svg {
+  width: 22px;
+  height: 22px;
+}
+.usecases strong {
+  font-size: 16px;
+}
+.usecases p {
+  font-size: 14px;
+  color: var(--gray);
+  margin-top: 4px;
+}
+.edit {
+  background: white;
+  overflow: hidden;
+}
+.edit .bar,
+.toolbar {
+  height: 64px;
+  padding: 0 22px;
+  width: 100%;
+  max-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.edit .brand {
+  font-size: 21px;
+}
+.edit .brand svg {
+  width: 31px;
+}
+.toolbar {
+  gap: 15px;
+}
+.tools {
+  gap: 4px;
+}
+.summary {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 242px 1fr 306px;
+  height: calc(100dvh - 128px);
+}
+aside {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+}
+.sectionhead {
+  margin-bottom: 15px;
+  gap: 8px;
+}
+.sectionhead > button {
+  padding: 5px;
+  font-size: 13px;
+}
+#list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 14px;
+}
+.item {
+  display: flex;
+  gap: 11px;
+  padding: 9px;
+  border-radius: 12px;
+  align-items: center;
+  border: 1px solid #dedee5;
+  background: #fff;
+}
+.item.focus {
+  border-color: #988bed;
+  background: #f7f5ff;
+}
+.item canvas {
+  height: 67px;
+  width: 46px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 5px;
+  background: #edf1f7;
+  cursor: grab;
+}
+.item > div {
+  min-width: 0;
+  flex: 1;
+}
+.name {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 650;
+}
+.item small {
+  font-size: 11px;
+  color: var(--gray);
+}
+.item .row {
+  justify-content: start;
+  gap: 6px;
+}
+.item button {
+  padding: 3px;
+}
+.item button svg {
+  width: 15px;
+  height: 15px;
+}
+.pair {
+  gap: 7px;
+  margin: 12px 0;
+}
+.pair button {
+  flex: 1;
+  padding: 10px 4px;
+  font-size: 13px;
+}
+.fine {
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.viewer {
+  position: relative;
+  background:
+    radial-gradient(#d0d1dc 0.8px, transparent 1px) 0 0/15px 15px,
+    #eff0f5;
+  min-width: 0;
+  min-height: 0;
+  border-inline: 1px solid var(--line);
+}
+#viewport {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 25px 26px 84px;
+  scrollbar-width: thin;
+}
+#preview {
+  margin: auto;
+  position: relative;
+  background: white;
+  box-shadow: 0 4px 24px #24294723;
+}
+#slices canvas {
+  width: 100%;
+  display: block;
+}
+#seams,
+#masks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#seams button {
+  position: absolute;
+  transform: translateY(-50%);
+  border: 0;
+  width: 100%;
+  padding: 0;
+  justify-content: flex-end;
+  border-radius: 0;
+  pointer-events: auto;
+}
+#seams button:before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  border-top: 2px dashed var(--violet);
+  box-shadow: 0 1px white;
+}
+#seams span {
+  position: relative;
+  background: var(--violet);
+  color: white;
+  border: 2px solid white;
+  padding: 4px 8px;
+  border-radius: 17px;
+  margin-right: -18px;
+  font-size: 12px;
+}
+#seams .alert span {
+  background: #af4212;
+}
+#seams .alert:before {
+  border-color: #db602c;
+}
+#masks.drawing {
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+}
+#masks div {
+  position: absolute;
+  background: #10111a;
+}
+.zoom {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px #191c4224;
+  gap: 2px;
+  padding: 4px;
+  white-space: nowrap;
+}
+.zoom button {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.zoom button:first-child,
+.zoom button:nth-child(3) {
+  font-size: 17px;
+  padding: 3px 9px;
+}
+.zoom span {
+  height: 21px;
+  width: 1px;
+  background: var(--line);
+}
+.tabs {
+  gap: 2px;
+  background: #f2f2f6;
+  padding: 4px;
+  border-radius: 11px;
+  margin-bottom: 20px;
+}
+.tabs button {
+  flex: 1;
+  font-size: 14px;
+  padding: 8px 4px;
+  color: #656779;
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 1px 4px #18184220;
+}
+#panel h3 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+#panel .sectionhead {
+  margin-bottom: 7px;
+}
+.pill {
+  font-size: 12px;
+  background: #dff5e9;
+  color: #17553b;
+  font-weight: 650;
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 12px;
+}
+.pill.warn,
+.warning {
+  color: #984114;
+  background: #fff0db;
+}
+.warning {
+  padding: 11px;
+  border-radius: 10px;
+  margin: 13px 0;
+  font-size: 13px;
+}
+.control {
+  display: block;
+  margin: 16px 0;
+}
+.control strong {
+  font-size: 13px;
+}
+.control input[type='number'] {
+  font-size: 13px;
+  width: 74px;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+input[type='range'] {
+  width: 100%;
+  height: 18px;
+  margin: 8px 0 0;
+}
+#panel .row button {
+  padding: 5px;
+}
+select {
+  background: white;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  width: 100%;
+  margin: 8px 0 10px;
+}
+dialog {
+  width: min(92vw, 454px);
+  padding: 24px;
+  border: 0;
+  color: var(--ink);
+  border-radius: 19px;
+  box-shadow: 0 20px 80px #1a153c33;
+}
+dialog::backdrop {
+  background: #17133166;
+}
+dialog h2 {
+  font-size: 22px;
+}
+dialog p {
+  margin: 10px 0;
+  line-height: 1.6;
+  font-size: 14px;
+}
+dialog button.primary {
+  margin-top: 15px;
+}
+.pages {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  overflow: auto;
+  align-items: flex-start;
+  background: #f2f2f7;
+  border-radius: 12px;
+}
+.page {
+  width: 108px;
+  flex: none;
+  text-align: center;
+  font: 12px monospace;
+  color: var(--gray);
+}
+.page canvas {
+  width: 100%;
+  display: block;
+  margin-bottom: 7px;
+  box-shadow: 0 1px 4px #191b3224;
+}
+#busy,
+#toast {
+  position: fixed;
+  z-index: 40;
+}
+#busy {
+  inset: 0;
+  background: #fff9;
+  display: grid;
+  place-items: center;
+}
+#busy > div,
+#toast {
+  background: var(--ink);
+  color: white;
+  padding: 14px 20px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+#toast {
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  max-width: min(90%, 520px);
+  width: max-content;
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff6;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1030px) {
+  .hero {
+    gap: 4%;
+  }
+  .workspace {
+    grid-template-columns: 204px 1fr 253px;
+  }
+  aside {
+    padding: 12px;
+  }
+  .item {
+    gap: 6px;
+  }
+  .item canvas {
+    width: 36px;
+  }
+  .stage {
+    padding: 17px 0;
+  }
+  .bar {
+    height: 70px;
+  }
+  .edit #offline span {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .frame {
+    width: 91%;
+  }
+  .bar {
+    height: 66px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 31px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button,
+  nav a.git {
+    padding: 8px;
+  }
+  nav a.git span,
+  #offline span {
+    display: none;
+  }
+  #help {
+    font-size: 13px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 28px 0;
+    justify-items: center;
+  }
+  .intro {
+    max-width: 500px;
+    width: 100%;
+  }
+  .stage {
+    max-width: 485px;
+    width: 100%;
+  }
+  h1 {
+    font-size: clamp(50px, 12vw, 70px);
+    margin: 20px 0 14px;
+  }
+  .lead {
+    font-size: 17px;
+  }
+  #drop {
+    margin: 18px 0 0;
+    padding: 17px 10px;
+  }
+  .hint {
+    margin-top: 10px;
+  }
+  .smallnote {
+    font-size: 12px;
+  }
+  .usecases {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .art {
+    max-width: 400px;
+  }
+  .edit .bar,
+  .toolbar {
+    height: 53px;
+    padding: 0 11px;
+  }
+  .edit .brand {
+    font-size: 18px;
+  }
+  .edit .brand svg {
+    width: 28px;
+  }
+  .toolbar {
+    gap: 3px;
+  }
+  .toolbar button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tools span,
+  .toolbar .primary i {
+    display: none;
+  }
+  .toolbar .primary {
+    padding: 9px 13px;
+  }
+  .summary {
+    font-size: 12px;
+    max-width: 45%;
+  }
+  .workspace {
+    height: calc(100dvh - 106px);
+    grid-template-columns: 1fr;
+    grid-template-rows: 74px minmax(145px, 1fr) min(35dvh, 300px);
+    overflow: auto;
+  }
+  #sources {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 7px;
+    border-bottom: 1px solid var(--line);
+  }
+  #sources .fine,
+  #sourceHeading,
+  #reverse span,
+  .item small,
+  .name {
+    display: none;
+  }
+  #sources .sectionhead,
+  #list,
+  #sources .pair {
+    margin: 0;
+    flex-shrink: 0;
+  }
+  #sources .pair {
+    gap: 4px;
+  }
+  #sources .pair button {
+    font-size: 12px;
+    padding: 6px;
+    white-space: nowrap;
+  }
+  #list {
+    flex-direction: row;
+    gap: 5px;
+  }
+  .item {
+    padding: 3px;
+    gap: 1px;
+  }
+  .item canvas {
+    height: 48px;
+    width: 32px;
+  }
+  .item .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .item button {
+    padding: 3px;
+  }
+  .item button:first-child,
+  .item button:nth-child(2) {
+    transform: rotate(-90deg);
+  }
+  #append {
+    order: -1;
+    width: 36px;
+    flex-shrink: 0;
+  }
+  #append span {
+    display: none;
+  }
+  #inspector {
+    padding: 10px 16px 22px;
+  }
+  .tabs {
+    margin-bottom: 8px;
+    position: sticky;
+    top: -10px;
+    z-index: 2;
+  }
+  .tabs button {
+    padding: 6px;
+  }
+  .zoom {
+    bottom: 6px;
+  }
+  .zoom button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .control {
+    margin: 9px 0;
+  }
+  .fine {
+    margin: 8px 0;
+  }
+  .viewer {
+    border: 0;
+  }
+}
+@media (max-width: 420px) {
+  #help {
+    font-size: 12px;
+    padding: 5px;
+  }
+  nav button,
+  nav a.git {
+    padding: 6px;
+  }
+  .bar .brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  .bar nav {
+    gap: 0;
+  }
+  .hero {
+    padding-top: 22px;
+  }
+  .stage {
+    border-radius: 20px;
+  }
+}
+@media (max-width: 355px) {
+  #help {
+    display: none;
+  }
+  .toolbar button svg {
+    width: 15px;
+  }
+  .tools button {
+    padding: 5px;
+  }
+}</style>
+</head>
+<body>
+<header><div class="frame bar">
+<button class="brand" id="brand" aria-label="ScrollSplice"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#6047e7"/><path fill="white" d="M9 8H31V13L26 18H9ZM31 32H9V27L14 22H31Z"/><path stroke="#d9fc72" stroke-width="3" d="M8 24L19 16L22 24L32 16"/></svg>ScrollSplice</button>
+<nav>
+<button id="help" data-zh="使用指南">How it works</button>
+<button id="offline"><i data-icon="download"></i><span data-zh="下载离线版">Save offline</span></button>
+<button id="lang" data-zh="EN">中文</button>
+<a class="git" href="https://github.com/TwentySeven1114/scrollsplice" target="_blank" rel="noopener noreferrer"><i data-icon="star"></i><span>GitHub</span></a>
+</nav></div></header>
+<main class="frame" id="home">
+<div class="hero">
+<section class="intro">
+<div class="eyebrow"><i data-icon="lock"></i><span data-zh="本机处理 · 无需上传">On-device · No uploads</span></div>
+<h1><span data-zh="多张截图，">Many shots.</span><br><em data-zh="一张长图。">One scroll.</em></h1>
+<p class="lead" data-zh="自动消除滚动截图的重复部分。遮住隐私，拼成长图，或按内容切成方便阅读的小图。">Join overlapping screenshots, cover private details and split long images into readable pages.</p>
+<div id="drop">
+<button class="primary" id="choose"><i data-icon="add"></i><span data-zh="选择截图">Choose screenshots</span></button>
+<p class="hint"><span data-zh="也可拖入图片或粘贴">or drop images here · paste with</span> <kbd id="shortcut">Ctrl V</kbd></p>
+</div>
+<div class="smallnote" data-zh="支持 PNG、JPG、WebP · 一张也能分段或打码">PNG, JPG, WebP · One image works for splitting, too.</div>
+</section>
+<section class="stage">
+<div class="demotop"><span class="tiny" data-zh="拼接预览">STITCH PREVIEW</span><span class="live"><b></b><span data-zh="内置样例">Sample</span></span></div>
+<div class="art" id="art"></div>
+<button id="sample" class="dark"><i data-icon="play"></i><span data-zh="用这 3 张图体验">Try these 3 screenshots</span><i data-icon="arrow"></i></button>
+</section></div>
+<div class="usecases">
+<div><i data-icon="join"></i><div><strong data-zh="找出重复内容">Find the overlap</strong><p data-zh="检查接缝，微调顶部与底部。">Review each seam and fine-tune the edges.</p></div></div>
+<div><i data-icon="mask"></i><div><strong data-zh="遮住隐私">Hide sensitive details</strong><p data-zh="涂黑私密文字，导出时固定到像素。">Burn opaque blocks into the exported pixels.</p></div></div>
+<div><i data-icon="split"></i><div><strong data-zh="按需分页">Split at quiet lines</strong><p data-zh="在留白处优先断开，导出图片或 PDF。">Prefer blank rows for image sets or PDF pages.</p></div></div>
+</div>
+</main>
+<section id="studio" hidden>
+<div class="toolbar">
+<div class="tools"><button id="clear" class="soft"><i data-icon="back"></i><span data-zh="新建">New</span></button><button id="undo" aria-label="Undo"><i data-icon="undo"></i></button><button id="redo" aria-label="Redo"><i data-icon="redo"></i></button></div>
+<div class="summary" id="summary"></div>
+<button class="primary" id="export"><i data-icon="download"></i><span data-zh="导出">Export</span></button>
+</div>
+<div class="workspace">
+<aside id="sources">
+<div class="sectionhead"><strong id="sourceHeading"></strong><button id="reverse"><i data-icon="reverse"></i><span data-zh="倒序">Reverse</span></button></div>
+<div id="list"></div>
+<button id="append" class="soft wide"><i data-icon="add"></i><span data-zh="添加截图">Add screenshots</span></button>
+<div class="pair"><button id="auto" class="soft" data-zh="重新匹配">Auto-match</button><button id="stack" class="soft" data-zh="直接堆叠">Stack</button></div>
+<p class="fine" data-zh="按从上到下的顺序排列。重排、添加、删除或重新匹配会重置裁剪、手动接缝和遮挡。">Order from top to bottom. Changing the set, order or matching mode resets crops, manual seams and covers.</p>
+</aside>
+<div class="viewer">
+<div id="viewport"><div id="preview"><div id="slices"></div><div id="seams"></div><div id="masks"></div></div></div>
+<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="fit" data-zh="适宽">Fit</button><button id="plus" aria-label="Zoom in">+</button><span></span><button id="guides" data-zh="接缝线">Guides</button></div>
+</div>
+<aside id="inspector">
+<div class="tabs"><button id="joinTab" data-zh="接缝">Seams</button><button id="cropTab" data-zh="裁剪">Crop</button><button id="maskTab" data-zh="打码">Cover</button></div>
+<div id="panel"></div>
+</aside>
+</div>
+</section>
+<input hidden type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple>
+<dialog id="dialog"><div class="sectionhead"><h2 id="title"></h2><button id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<div id="busy" hidden><div><div class="spinner"></div><span id="activity"></span></div></div>
+<script>// Pure pixel matching. Each row keeps native vertical resolution and 72 luminance samples.
+const SpliceMatch = (() => {
+  const N = 72;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function describe(pixels, height) {
+    const rows = new Uint8Array(height * N),
+      detail = new Float32Array(height);
+    for (let y = 0; y < height; y++) {
+      const start = y * N;
+      let edges = 0,
+        delta = 0;
+      for (let x = 0; x < N; x++) {
+        const j = start + x,
+          p = 4 * j;
+        rows[j] = (pixels[p] * 3 + pixels[p + 1] * 6 + pixels[p + 2]) / 10;
+        if (x > 2 && x < N - 2) {
+          edges += Math.abs(rows[j] - rows[j - 1]);
+          if (y) delta += Math.abs(rows[j] - rows[j - N]);
+        }
+      }
+      detail[y] = (edges + delta * 0.7) / (N - 5);
+    }
+    return { rows, height, detail };
+  }
+
+  // Select distinct lines in short bands. This avoids giving a blank margin a vote.
+  function anchors(a, b) {
+    const candidates = [];
+    const stride = Math.max(3, Math.ceil(a.height / 160));
+    for (let y = a.height - 1; y >= 1; y -= stride) {
+      let k = y;
+      for (let i = y - 1; i >= Math.max(1, y - stride + 1); i--) if (a.detail[i] > a.detail[k]) k = i;
+      if (a.detail[k] >= 1.35) candidates.push(k);
+    }
+    const votes = new Float32Array(a.height);
+    for (const k of candidates) {
+      const ka = k * N;
+      const cutoff = clamp(a.detail[k] * 0.72, 2.6, 13);
+      const hits = [];
+      for (let y = 0; y < Math.min(b.height, k - 3); y++) {
+        if (b.detail[y] < 0.6 || Math.abs(a.detail[k] - b.detail[y]) > cutoff * 2.4) continue;
+        let err = 0;
+        for (let x = 3; x < N - 2 && err <= cutoff * 17; x += 4)
+          err += Math.abs(a.rows[ka + x] - b.rows[y * N + x]);
+        if (err <= cutoff * 17) hits.push([k - y, err / 17]);
+        if (hits.length > 34) break;
+      }
+      if (hits.length > 34) continue;
+      for (const [d, err] of hits) votes[d] += (1 - err / (cutoff + 1)) / Math.sqrt(hits.length);
+    }
+    const peaks = [];
+    for (let i = 4; i < votes.length; i++)
+      if (votes[i] > 0 && votes[i] >= votes[i - 1] && votes[i] >= (votes[i + 1] || 0)) peaks.push(i);
+    return peaks.sort((x, y) => votes[y] - votes[x]).slice(0, 15);
+  }
+
+  function evaluate(a, b, d) {
+    const h = Math.min(a.height - d, b.height);
+    if (h < 20) return null;
+    // Find a contiguous band of matching scrollable content. Fixed bars at either
+    // end can mismatch, so a single full-overlap average would discard good pairs.
+    const err = new Float32Array(h);
+    let best = 0,
+      start = 0,
+      end = 0,
+      local = 0,
+      left = 0;
+    for (let y = 0; y < h; y++) {
+      let sum = 0;
+      for (let x = 2; x < N - 2; x++)
+        sum += Math.min(70, Math.abs(a.rows[(y + d) * N + x] - b.rows[y * N + x]));
+      err[y] = sum / (N - 4);
+      const rich = Math.min(a.detail[y + d], b.detail[y]);
+      const tol = 2.4 + Math.min(8, rich * 0.34);
+      local += err[y] < tol ? (0.16 + Math.min(1, rich / 5)) * (1 - err[y] / (tol * 1.3)) : -2.6;
+      if (local <= 0) {
+        local = 0;
+        left = y + 1;
+      }
+      if (local > best) {
+        best = local;
+        start = left;
+        end = y + 1;
+      }
+    }
+    if (end - start < 20) return null;
+    // A repeated bubble can match exactly deep inside unrelated screenshots.
+    // Reject isolated islands unless the proposed overlap also agrees outside
+    // the best band, leaving room for navigation bars on both screenshots.
+    const edge = Math.floor(Math.min(a.height, b.height) * 0.14);
+    if (start > edge + 8 || h - end > edge + 8 || end - start < 0.32 * h) return null;
+    let support = 0,
+      mismatch = 0;
+    for (let y = Math.min(edge, start); y < Math.max(end, h - edge); y++) {
+      const dmax = Math.max(a.detail[y + d], b.detail[y]);
+      if (dmax < 1.5 && err[y] < 2.5) continue;
+      support++;
+      if (err[y] > Math.min(7, 1.9 + 0.22 * dmax)) mismatch++;
+    }
+    if (mismatch > Math.max(4, support * 0.08)) return null;
+    let useful = 0,
+      changes = 0,
+      loss = 0,
+      center = (start + end) / 2;
+    let join = Math.round(center),
+      cost = Infinity;
+    for (let y = start; y < end; y++) {
+      if (a.detail[y + d] > 1.5 && b.detail[y] > 1.5) useful++;
+      if (y > start && Math.abs(b.detail[y] - b.detail[y - 1]) > 0.6) changes++;
+      loss += err[y];
+      if (Math.abs(y - center) > (end - start) * 0.3) continue;
+      const c = err[y] * 5 + b.detail[y] + a.detail[y + d] + (Math.abs(y - center) / (end - start)) * 4;
+      if (c < cost) {
+        cost = c;
+        join = y;
+      }
+    }
+    const quality = best * (Math.min(1, changes / 8) * 0.65 + 0.35);
+    return {
+      shift: d,
+      bottom: a.height - (join + d),
+      top: join,
+      band: end - start,
+      useful,
+      changes,
+      error: loss / (end - start),
+      quality,
+    };
+  }
+
+  function match(a, b) {
+    const stack = { bottom: 0, top: 0, band: 0, shift: a.height };
+    if (a.height === b.height) {
+      let different = 0;
+      for (let i = 0; i < a.rows.length && different < 8; i++)
+        if (Math.abs(a.rows[i] - b.rows[i]) > 3) different++;
+      if (different < 8) return { ...stack, state: 'duplicate' };
+    }
+    const trial = new Set();
+    for (const d of anchors(a, b)) for (let j = -1; j <= 1; j++) trial.add(d + j);
+    const ranked = [...trial]
+      .map((d) => evaluate(a, b, d))
+      .filter(Boolean)
+      .sort((a, b) => b.quality - a.quality);
+    const pick = ranked[0];
+    if (!pick || pick.useful < 9 || pick.changes < 4 || pick.quality < 10 || pick.error > 7)
+      return { ...stack, state: 'unmatched' };
+    const next = ranked.find((r) => Math.abs(r.shift - pick.shift) > 3);
+    if (next && next.quality > pick.quality * 0.85) return { ...stack, state: 'ambiguous' };
+    const strong =
+      pick.band >= 48 && pick.changes >= 8 && pick.error < 4 && (!next || next.quality < pick.quality * 0.6);
+    return { ...pick, state: strong ? 'matched' : 'review' };
+  }
+
+  // Prefer an empty line near each planned page boundary.
+  function breaks(detail, target) {
+    const out = [0],
+      n = detail.length;
+    while (n - out.at(-1) > target) {
+      const at = out.at(-1),
+        remaining = n - at;
+      const goal = remaining < target * 1.42 ? at + Math.ceil(remaining / 2) : at + target;
+      const span = Math.max(1, Math.round(target * 0.2));
+      let best = Infinity,
+        where = goal;
+      for (let y = Math.max(at + 1, goal - span); y <= goal; y++) {
+        let cost = ((goal - y) / span) * 2;
+        for (let i = -4; i < 5; i++) cost += ((detail[y + i] || 0) * (5 - Math.abs(i))) / 10;
+        if (cost < best) {
+          best = cost;
+          where = y;
+        }
+      }
+      out.push(where);
+    }
+    out.push(n);
+    return out;
+  }
+  return { N, describe, match, breaks };
+})();
+// Local encoders for a stored ZIP and a raster PDF. Exported pages contain only flattened pixels.
+const Files = (() => {
+  const ascii = (s) => new TextEncoder().encode(s);
+  const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
+    let n = i;
+    for (let j = 0; j < 8; j++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+    return n >>> 0;
+  });
+  function crc32(bytes) {
+    let n = 0xffffffff;
+    for (const x of bytes) n = crcTable[(n ^ x) & 255] ^ (n >>> 8);
+    return (n ^ 0xffffffff) >>> 0;
+  }
+  function zip(pages) {
+    const parts = [],
+      central = [];
+    let off = 0,
+      size = 0;
+    pages.forEach(({ data }, i) => {
+      const name = ascii('scroll-' + String(i + 1).padStart(3, '0') + '.png');
+      const sum = crc32(data),
+        header = new Uint8Array(30),
+        a = new DataView(header.buffer);
+      a.setUint32(0, 0x04034b50, true);
+      a.setUint16(4, 20, true);
+      a.setUint16(12, 33, true);
+      a.setUint32(14, sum, true);
+      a.setUint32(18, data.length, true);
+      a.setUint32(22, data.length, true);
+      a.setUint16(26, name.length, true);
+      parts.push(header, name, data);
+      const line = new Uint8Array(46),
+        d = new DataView(line.buffer);
+      d.setUint32(0, 0x02014b50, true);
+      d.setUint16(4, 20, true);
+      line.set(header.subarray(4), 6);
+      d.setUint32(42, off, true);
+      central.push(line, name);
+      size += 46 + name.length;
+      off += header.length + name.length + data.length;
+    });
+    const end = new Uint8Array(22),
+      e = new DataView(end.buffer);
+    e.setUint32(0, 0x06054b50, true);
+    e.setUint16(8, pages.length, true);
+    e.setUint16(10, pages.length, true);
+    e.setUint32(12, size, true);
+    e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
+  }
+  function pdf(pages) {
+    const parts = [],
+      offsets = [0];
+    let size = 0;
+    const add = (s) => {
+      const bytes = typeof s === 'string' ? ascii(s) : s;
+      size += bytes.length;
+      parts.push(bytes);
+    };
+    const obj = (i, meta, stream) => {
+      offsets[i] = size;
+      add(i + ' 0 obj\n<< ' + meta + (stream ? ' /Length ' + stream.length : '') + ' >>\n');
+      if (stream) {
+        add('stream\n');
+        add(stream);
+        add('\nendstream\n');
+      }
+      add('endobj\n');
+    };
+    add('%PDF-1.4\n%âãÏÓ\n');
+    obj(1, '/Type /Catalog /Pages 2 0 R');
+    obj(
+      2,
+      '/Type /Pages /Count ' +
+        pages.length +
+        ' /Kids [' +
+        pages.map((_, i) => 3 + i * 3 + ' 0 R').join(' ') +
+        ']',
+    );
+    pages.forEach(({ w, h, data }, i) => {
+      const id = 3 + i * 3,
+        height = +((595 * h) / w).toFixed(3);
+      obj(
+        id,
+        '/Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Img ' +
+          (id + 1) +
+          ' 0 R >> >> /Contents ' +
+          (id + 2) +
+          ' 0 R',
+      );
+      obj(
+        id + 1,
+        '/Type /XObject /Subtype /Image /Width ' +
+          w +
+          ' /Height ' +
+          h +
+          ' /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /DCTDecode',
+        data,
+      );
+      obj(id + 2, '', ascii('q\n595 0 0 ' + height + ' 0 ' + (842 - height).toFixed(3) + ' cm\n/Img Do\nQ'));
+    });
+    const at = size;
+    add('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n');
+    for (const off of offsets.slice(1)) add(String(off).padStart(10, '0') + ' 00000 n \n');
+    add('trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + at + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  return { zip, pdf };
+})();
+// Original travel-note illustration, rendered locally to make three genuine scrolling screenshots.
+function makeSample(cn = false) {
+  const T = (en, zh) => (cn ? zh : en),
+    dark = '#172642',
+    ink = '#38536b',
+    paper = '#fffdf8';
+  function sheet(w, h) {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    return canvas;
+  }
+  const story = sheet(600, 1710);
+  let c = story.getContext('2d');
+  function rect(x, y, w, h, color, r = 0) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    c.fill();
+  }
+  function word(text, x, y, sz, color = dark, bold = 500, serif = false) {
+    c.fillStyle = color;
+    c.font = bold + ' ' + sz + 'px ' + (serif ? 'Georgia,serif' : 'Arial, sans-serif');
+    c.fillText(text, x, y);
+  }
+  function poly(coords, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    coords.forEach(([x, y]) => c.lineTo(x, y));
+    c.closePath();
+    c.fill();
+  }
+  function dot(x, y, r, color) {
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fillStyle = color;
+    c.fill();
+  }
+  function scene(y, night = false) {
+    c.save();
+    c.translate(32, y);
+    c.beginPath();
+    c.roundRect(0, 0, 536, 284, 22);
+    c.clip();
+    const sky = c.createLinearGradient(0, 0, 0, 200);
+    sky.addColorStop(0, night ? '#565ba2' : '#82cde0');
+    sky.addColorStop(1, night ? '#fc997c' : '#ffebbd');
+    rect(0, 0, 536, 284, sky);
+    dot(night ? 350 : 156, 84, 53, night ? '#ffe2a4' : '#ff6444');
+    for (let i = 0; i < 9; i++)
+      rect((i * 141 + 9) % 500, 24 + ((i * 71) % 113), 38 + i * 9, 5, '#ffffff69', 5);
+    poly(
+      [
+        [0, 180],
+        [125, 130],
+        [213, 114],
+        [305, 44],
+        [346, 44],
+        [425, 113],
+        [536, 157],
+        [536, 230],
+        [0, 230],
+      ],
+      night ? '#514986' : '#3983a9',
+    );
+    poly(
+      [
+        [235, 98],
+        [305, 44],
+        [346, 44],
+        [404, 95],
+        [351, 71],
+        [359, 90],
+        [318, 65],
+        [284, 99],
+        [298, 74],
+      ],
+      '#fffbef',
+    );
+    poly(
+      [
+        [95, 195],
+        [311, 67],
+        [286, 120],
+        [310, 108],
+        [246, 174],
+      ],
+      '#fff5d02a',
+    );
+    poly(
+      [
+        [0, 135],
+        [70, 152],
+        [110, 145],
+        [260, 194],
+        [352, 179],
+        [494, 150],
+        [536, 154],
+        [536, 275],
+        [0, 275],
+      ],
+      '#165671',
+    );
+    rect(0, 198, 536, 90, night ? '#415080' : '#5ba9bd');
+    for (let i = 0; i < 70; i++)
+      rect((i * 83) % 536, 198 + ((i * 53) % 85), 19 + ((i * 11) % 57), 2, i % 4 ? '#ffedd355' : '#0f436642');
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 163) % 520,
+        high = 18 + ((i * 47) % 41);
+      rect(x, 197 - high, 29, high, night ? '#283755' : '#fce6c3');
+      poly(
+        [
+          [x - 4, 197 - high],
+          [x + 14, 185 - high],
+          [x + 34, 197 - high],
+        ],
+        i % 2 ? '#d35c4c' : dark,
+      );
+      for (let u = 3; u < 27; u += 10) rect(x + u, 202 - high, 6, 8, night ? '#ffcd72' : '#245176');
+    }
+    for (const x of [3, 54, 489, 531]) {
+      const h = 78 + ((x * 13) % 115);
+      rect(x, 268 - h, 5, h, dark);
+      for (let j = 0; j < 6; j++) {
+        const t = 268 - h + (j * h) / 8,
+          r = 18 + 5 * j;
+        poly(
+          [
+            [x, t - 13],
+            [x - r, t + 32],
+            [x + r, t + 32],
+          ],
+          j % 2 ? dark : '#163953',
+        );
+      }
+    }
+    poly(
+      [
+        [0, 242],
+        [90, 260],
+        [189, 268],
+        [289, 282],
+        [380, 251],
+        [536, 224],
+        [536, 304],
+        [0, 304],
+      ],
+      dark,
+    );
+    if (!night) {
+      rect(74, 212, 324, 44, '#f65936', 9);
+      rect(74, 237, 324, 5, '#ffeaca');
+      for (let u = 83; u < 383; u += 29) rect(u, 217, 22, 16, '#fff6cc', 3);
+      rect(65, 256, 348, 7, dark);
+    } else {
+      for (let i = 0; i < 16; i++) dot(71 + i * 27, 237 + Math.sin(i * 0.35) * 14, 5, '#ffd687');
+    }
+    c.restore();
+  }
+  rect(0, 0, 600, 1710, paper);
+  word(T('WEEKEND   /   JAPAN', '周末出走    /    日本'), 34, 51, 20, '#db522e', 700);
+  word(T('A day by Mt. Fuji', '富士山的一天'), 30, 119, 60, dark, 700, true);
+  word(T('Three stops, one easy train ride.', '坐一趟慢车，沿途停三站。'), 34, 166, 27, ink);
+  scene(194);
+  const stops = [
+    [
+      532,
+      '08:15',
+      T('Take the lakeside line', '湖畔列车'),
+      T('Board at the east gate. Sit on the', '从东门进站，选右边靠窗的座位，'),
+      T('right for a view of the mountain.', '一路看着富士山靠近。'),
+    ],
+    [
+      739,
+      '11:30',
+      T('Lunch in the old town', '老街午餐'),
+      T('Walk past the tiny blue bakery.', '经过蓝色面包店，往前再走两家，'),
+      T('The noodle shop is two doors down.', '就是那间手打面馆。'),
+    ],
+    [
+      950,
+      '17:40',
+      T('Catch the last light', '看一场日落'),
+      T('Head down to the water before dusk.', '傍晚前来到湖边，看看落日，'),
+      T('Watch the lights come on over the bay.', '等对岸的灯一盏一盏亮起。'),
+    ],
+  ];
+  for (const [y, time, title, a, b] of stops) {
+    rect(32, y, 101, 46, '#ffd5bc', 13);
+    word(time, 44, y + 33, 27, '#91391f', 700);
+    word(title, 153, y + 34, 33, dark, 700);
+    word(a, 35, y + 94, 26, ink);
+    word(b, 35, y + 132, 26, ink);
+    rect(33, y + 163, 531, 2, '#dbddd6');
+  }
+  scene(1151, true);
+  rect(32, 1475, 536, 152, '#e4f2ed', 18);
+  word(T('A NOTE FOR THE TRIP', '出行贴士'), 55, 1523, 21, '#166354', 700);
+  word(T('Keep the return ticket handy.', '把返程车票放在随手可取的位置。'), 55, 1573, 28, dark, 600);
+  word(T('Field notes     /     No. 08', '旅行手账    /    第 08 期'), 35, 1680, 22, ink);
+  return [0, 486, 1008].map((off) => {
+    const canvas = sheet(600, 840);
+    c = canvas.getContext('2d');
+    c.drawImage(story, 0, off, 600, 702, 0, 76, 600, 702);
+    rect(0, 0, 600, 76, dark);
+    word('‹', 28, 55, 52, 'white');
+    word('FIELD NOTES', 195, 49, 29, 'white', 800);
+    word('•••', 520, 47, 26, 'white');
+    rect(0, 778, 600, 62, paper);
+    rect(0, 778, 600, 2, '#c9ced1');
+    word('♡   ' + T('Save', '收藏'), 33, 819, 25, ink, 700);
+    word(T('Share  ↗', '分享  ↗'), 461, 819, 24, ink, 700);
+    return canvas;
+  });
+}
+'use strict';
+const $ = (id) => document.getElementById(id);
+const cleanHTML = '<!doctype html>\n' + document.documentElement.outerHTML;
+let cn = location.hash === '#zh' || (location.hash !== '#en' && navigator.language.startsWith('zh'));
+const t = (en, zh) => (cn ? zh : en);
+const paths = {
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  star: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
+  lock: 'M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+  add: 'M12 4v16M4 12h16',
+  close: 'M5 5l14 14M19 5 5 19',
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  back: 'M20 12H4m7-7-7 7 7 7',
+  play: 'M7 4l13 8-13 8Z',
+  mask: 'M3 4h18v16H3zM7 10h10v4H7Z',
+  split: 'M4 9V3h16v6M4 15v6h16v-6M2 12h3m4 0h5m4 0h4',
+  join: 'M7 3h13v10H7ZM4 11v10h13v-5M11 8h5M8 17h4',
+  reverse: 'M7 3v18m-4-4 4 4 4-4M17 21V3m-4 4 4-4 4 4',
+  undo: 'M4 11h11a5 5 0 0 1 0 10h-4M10 5l-6 6 6 6',
+  redo: 'M20 11H9a5 5 0 0 0 0 10h4m1-16 6 6-6 6',
+  up: 'M12 20V4m-6 6 6-6 6 6',
+  down: 'M12 4v16m-6-6 6 6 6-6',
+};
+function icon(name) {
+  return (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+    paths[name] +
+    '"/></svg>'
+  );
+}
+for (const i of document.querySelectorAll('[data-icon]')) i.innerHTML = icon(i.dataset.icon);
+function node(tag, cls = '', text = '') {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
+function btn(caption, fn, cls = 'soft', glyph) {
+  const el = node('button', cls, caption);
+  el.onclick = fn;
+  if (glyph) {
+    el.setAttribute('aria-label', caption);
+    el.title = caption;
+    el.innerHTML = icon(glyph);
+  }
+  return el;
+}
+function canvas(w, h) {
+  const cv = node('canvas');
+  cv.width = w;
+  cv.height = h;
+  return cv;
+}
+function draw(cv) {
+  const ctx = cv.getContext('2d', { alpha: false });
+  if (!ctx)
+    throw Error(
+      t('Out of canvas memory. Try fewer or smaller images.', '画布空间不足，请减少图片或降低分辨率。'),
+    );
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  return ctx;
+}
+const clamp = (x, l, h) => Math.max(l, Math.min(x, h));
+const tick = () => new Promise((resolve) => setTimeout(resolve, 12));
+let timer;
+function say(message) {
+  clearTimeout(timer);
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  timer = setTimeout(() => ($('toast').hidden = true), 3700);
+}
+function save(blob, name) {
+  const url = URL.createObjectURL(blob),
+    a = node('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function modal(title, ...elements) {
+  $('title').textContent = title;
+  $('content').replaceChildren(...elements);
+  $('dialog').showModal();
+}
+$('close').onclick = () => $('dialog').close();
+$('offline').onclick = () =>
+  save(new Blob([cleanHTML], { type: 'text/html;charset=utf-8' }), 'ScrollSplice.html');
+$('help').onclick = () =>
+  modal(
+    t('A smooth scroll in three steps', '三步拼出一张长图'),
+    node(
+      'p',
+      '',
+      t(
+        '1. Take screenshots top to bottom with about one third of the same content showing. Keep the zoom and window width fixed.',
+        '1. 从上到下依次截图，保留约三分之一的重复内容。保持窗口宽度和缩放比例不变。',
+      ),
+    ),
+    node(
+      'p',
+      '',
+      t(
+        '2. Select or paste them in order. Tap the numbered lines to review each join. If the overlap is unclear, both images are kept. Adjust the two edges or use Stack.',
+        '2. 按顺序选择或粘贴图片。点击编号检查接缝。重叠不明确时会保留两张原图，可手动裁边或直接堆叠。',
+      ),
+    ),
+    node(
+      'p',
+      '',
+      t(
+        '3. Crop first. Then use Cover to paint over private text. Check the exported file before sharing. Guides only appear in the editor.',
+        '3. 先裁剪，再到“打码”涂黑隐私。分享前请检查导出文件，接缝线只在编辑器里显示。',
+      ),
+    ),
+    node(
+      'p',
+      'fine',
+      t(
+        'Open a single tall screenshot to split it. All edits are in memory and disappear when this tab closes. Save offline downloads a clean copy of the tool.',
+        '单张长图也可以直接切片。编辑内容仅保存在内存中，关闭页面即清空。下载离线版会保存一份不含个人图片的工具。',
+      ),
+    ),
+  );
+let shots = [],
+  joins = [],
+  covers = [],
+  crop = [0, 0, 0, 0],
+  before = [],
+  after = [];
+let tab = 'join',
+  active = 0,
+  zoom = 1,
+  guides = true,
+  paint = false,
+  busy = false;
+let slices = [],
+  W = 0,
+  H = 0,
+  layout = [];
+const MP = matchMedia('(max-width:780px)').matches ? 36000000 : 72000000;
+function translate() {
+  document.documentElement.lang = cn ? 'zh-CN' : 'en';
+  for (const el of document.querySelectorAll('[data-zh]')) {
+    if (!el.dataset.en) el.dataset.en = el.textContent;
+    el.textContent = cn ? el.dataset.zh : el.dataset.en;
+  }
+  for (const id of ['offline', 'append', 'reverse', 'clear', 'export']) {
+    $(id).setAttribute('aria-label', $(id).textContent.trim());
+    $(id).title = $(id).textContent.trim();
+  }
+  if (shots.length) render();
+  else decorate();
+}
+$('lang').onclick = () => {
+  cn = !cn;
+  translate();
+};
+if (/Mac|iPhone|iPad/.test(navigator.platform)) $('shortcut').textContent = '⌘ V';
+function decorate() {
+  const art = $('art'),
+    pics = makeSample(cn),
+    long = canvas(600, 1848),
+    ctx = draw(long);
+  art.replaceChildren();
+  pics.forEach((p, i) => {
+    p.className = 'piece p' + i;
+    art.append(p);
+    const start = [0, 183, 166][i],
+      len = [669, 505, 674][i];
+    ctx.drawImage(p, 0, start, 600, len, 0, [0, 669, 1174][i], 600, len);
+  });
+  long.className = 'full';
+  art.append(long);
+  const arrow = node('i', 'arrow');
+  arrow.innerHTML = icon('arrow');
+  art.append(arrow);
+  [36, 64].forEach((a, i) => {
+    const mark = node('span', 'stitch');
+    mark.style.top = 7 + 0.836 * a + '%';
+    mark.append(node('b', '', String(i + 1)));
+    art.append(mark);
+  });
+}
+function describe(cv) {
+  // Downsample only along x. Canvas mipmaps can otherwise mix neighboring rows.
+  const n = SpliceMatch.N,
+    w = cv.width,
+    ctx = cv.getContext('2d');
+  const samples = new Uint8Array(cv.height * n * 4);
+  const bounds = Array.from({ length: n + 1 }, (_, x) => Math.floor((w * x) / n));
+  for (let top = 0; top < cv.height; top += 256) {
+    const height = Math.min(256, cv.height - top),
+      src = ctx.getImageData(0, top, w, height).data;
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < n; x++) {
+        const k = 4 * ((top + y) * n + x),
+          a = bounds[x],
+          b = Math.max(a + 1, bounds[x + 1]);
+        let r = 0,
+          g = 0,
+          blue = 0;
+        for (let j = a; j < b; j++) {
+          const p = (y * w + j) * 4;
+          r += src[p];
+          g += src[p + 1];
+          blue += src[p + 2];
+        }
+        samples[k] = r / (b - a);
+        samples[k + 1] = g / (b - a);
+        samples[k + 2] = blue / (b - a);
+      }
+  }
+  return SpliceMatch.describe(samples, cv.height);
+}
+function makeShot(cv, name) {
+  return { cv, name, info: describe(cv) };
+}
+function snapshot() {
+  return JSON.stringify({ joins, crop, covers, active });
+}
+function remember(s = snapshot()) {
+  if (before.at(-1) !== s) before.push(s);
+  if (before.length > 60) before.shift();
+  after = [];
+  historyButtons();
+}
+function historyButtons() {
+  $('undo').disabled = !before.length;
+  $('redo').disabled = !after.length;
+}
+function restore(from, to) {
+  if (!from.length || busy) return;
+  to.push(snapshot());
+  ({ joins, crop, covers, active } = JSON.parse(from.pop()));
+  render();
+}
+$('undo').onclick = () => restore(before, after);
+$('redo').onclick = () => restore(after, before);
+async function perform(caption, fn) {
+  if (busy) return;
+  busy = true;
+  $('busy').hidden = false;
+  $('activity').textContent = caption;
+  try {
+    await tick();
+    await fn();
+  } catch (e) {
+    say(e.message || String(e));
+    console.error(e);
+  } finally {
+    busy = false;
+    $('busy').hidden = true;
+  }
+}
+function guard() {
+  if (!shots.length) return true;
+  if (covers.length) {
+    say(t('Remove covers before changing the layout.', '调整布局前请先清除遮挡。'));
+    return false;
+  }
+  return (
+    (!crop.some(Boolean) && !joins.some((j) => j.state === 'manual')) ||
+    confirm(
+      t(
+        'Changing the layout resets manual trims and crops. Continue?',
+        '更改布局会重置手动接缝和裁剪，是否继续？',
+      ),
+    )
+  );
+}
+async function setShots(next, stack = false) {
+  const pairs = [];
+  for (let i = 1; i < next.length; i++) {
+    $('activity').textContent = t('Matching ', '正在匹配 ') + i + ' / ' + (next.length - 1);
+    await tick();
+    const prev = next[i - 1];
+    const join = stack ? { top: 0, bottom: 0, state: 'stack' } : SpliceMatch.match(prev.info, next[i].info);
+    if ((pairs.at(-1)?.top || 0) + join.bottom >= prev.cv.height - 4)
+      pairs.push({ top: 0, bottom: 0, state: 'ambiguous' });
+    else pairs.push(join);
+  }
+  for (const old of shots) if (!next.includes(old)) old.cv.width = 1;
+  shots = next;
+  joins = pairs;
+  covers = [];
+  crop = [0, 0, 0, 0];
+  before = [];
+  after = [];
+  tab = shots.length > 1 ? 'join' : 'crop';
+  active = 0;
+  zoom = 1;
+  guides = true;
+  paint = false;
+  $('home').hidden = true;
+  $('studio').hidden = false;
+  document.body.classList.add('edit');
+  $('viewport').scrollTop = 0;
+  $('viewport').scrollLeft = 0;
+  render();
+  if (joins.some(warn)) focusSeam(joins.findIndex(warn));
+}
+function rearrange(next, stack = false) {
+  if (!busy && guard()) perform(t('Preparing…', '准备中…'), () => setShots(next, stack));
+}
+$('auto').onclick = () => rearrange(shots);
+$('stack').onclick = () => rearrange(shots, true);
+$('reverse').onclick = () => rearrange([...shots].reverse());
+$('art').onclick = $('sample').onclick = () =>
+  perform(t('Finding overlaps…', '正在查找重叠区域…'), () => {
+    return setShots(makeSample(cn).map((cv, i) => makeShot(cv, 'Fuji-0' + (i + 1) + '.png')));
+  });
+function reset() {
+  if (!shots.length || busy || !confirm(t('Clear these screenshots and edits?', '清空本次图片与编辑？')))
+    return;
+  for (const s of shots) s.cv.width = 1;
+  shots = [];
+  joins = [];
+  covers = [];
+  slices = [];
+  layout = [];
+  before = [];
+  after = [];
+  for (const id of ['list', 'slices', 'masks', 'seams', 'panel', 'content']) $(id).replaceChildren();
+  $('studio').hidden = true;
+  $('home').hidden = false;
+  document.body.classList.remove('edit');
+  decorate();
+}
+$('clear').onclick = $('brand').onclick = reset;
+async function decode(file) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type))
+    throw Error(t('Use PNG, JPEG or WebP.', '请选择 PNG、JPEG 或 WebP。'));
+  if (file.size > 32000000) throw Error(t('Maximum file size is 32 MB.', '每张图片不能超过 32 MB。'));
+  const img = new Image(),
+    url = URL.createObjectURL(file);
+  try {
+    img.src = url;
+    await img.decode();
+    return img;
+  } catch {
+    throw Error(t('Cannot decode this image.', '无法解码该图片。'));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function importFiles(files) {
+  if (!files.length || busy || !guard()) return;
+  if (files.length + shots.length > 30) {
+    say(t('Up to 30 images per project.', '一次最多 30 张图片。'));
+    return;
+  }
+  await perform(t('Reading images…', '正在读取图片…'), async () => {
+    const next = shots.slice();
+    let pixels = next.reduce((n, s) => n + s.cv.width * s.cv.height, 0);
+    for (const file of files) {
+      const img = await decode(file);
+      const w = next[0]?.cv.width || Math.min(2160, img.naturalWidth);
+      const h = Math.round((img.naturalHeight * w) / img.naturalWidth);
+      pixels += w * h;
+      if (w < 32 || h < 32 || h > 16000 || pixels > MP || w * h > 16000000)
+        throw Error(
+          t(
+            'Image too large or small. Use fewer images or scale them down.',
+            '图片过大或过小，请减少数量或降低分辨率。',
+          ),
+        );
+      const cv = canvas(w, h);
+      draw(cv).drawImage(img, 0, 0, w, h);
+      next.push(makeShot(cv, file.name));
+      img.src = '';
+      await tick();
+    }
+    await setShots(next);
+  });
+}
+$('choose').onclick = $('append').onclick = () => $('files').click();
+$('files').onchange = (e) => {
+  const list = Array.from(e.target.files);
+  e.target.value = '';
+  importFiles(list);
+};
+document.addEventListener('paste', (e) => {
+  if ($('dialog').open) return;
+  const files = Array.from(e.clipboardData.files);
+  if (files.length) {
+    e.preventDefault();
+    importFiles(files);
+  }
+});
+document.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  if (e.dataTransfer.types.includes('Files')) document.body.classList.add('dragging');
+});
+document.addEventListener('dragleave', (e) => {
+  if (!e.relatedTarget) document.body.classList.remove('dragging');
+});
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  document.body.classList.remove('dragging');
+  if (!$('dialog').open) importFiles(Array.from(e.dataTransfer.files));
+});
+const warn = (j) => ['duplicate', 'ambiguous', 'unmatched', 'review'].includes(j.state);
+function measure() {
+  if (!shots.length) return;
+  W = shots[0].cv.width - crop[2] - crop[3];
+  H = 0;
+  layout = shots.map((s, i) => {
+    const start = (joins[i - 1]?.top || 0) + (i === 0 ? crop[0] : 0);
+    const end = s.cv.height - (joins[i]?.bottom || 0) - (i === shots.length - 1 ? crop[1] : 0);
+    const h = end - start,
+      y = H;
+    H += h;
+    return { s, start, h, y };
+  });
+}
+function renderList() {
+  $('sourceHeading').textContent = t('Sources', '截图') + ' · ' + shots.length;
+  $('list').replaceChildren();
+  let dragging = null;
+  shots.forEach((s, i) => {
+    const row = node('div', 'item'),
+      thumb = canvas(84, 122),
+      meta = node('div'),
+      tools = node('div', 'row');
+    row.dataset.n = i;
+    row.draggable = true;
+    row.ondragstart = (e) => {
+      dragging = i;
+      e.dataTransfer.setData('text/plain', String(i));
+    };
+    row.ondrop = (e) => {
+      if (dragging === null || e.dataTransfer.files.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      move(dragging, i);
+    };
+    row.ondragend = () => (dragging = null);
+    const h = Math.min(s.cv.height, (s.cv.width * 122) / 84);
+    draw(thumb).drawImage(s.cv, 0, 0, s.cv.width, h, 0, 0, 84, (84 * h) / s.cv.width);
+    thumb.onclick = () => {
+      if (joins.length) focusSeam(Math.max(i - 1, 0));
+    };
+    const up = btn(t('Move earlier', '前移'), () => move(i, i - 1), '', 'up'),
+      down = btn(t('Move later', '后移'), () => move(i, i + 1), '', 'down');
+    up.disabled = !i;
+    down.disabled = i === shots.length - 1;
+    tools.append(
+      up,
+      down,
+      btn(
+        t('Remove', '删除'),
+        () => (shots.length === 1 ? reset() : rearrange(shots.filter((x) => x !== s))),
+        '',
+        'close',
+      ),
+    );
+    meta.append(
+      node('span', 'name', i + 1 + ' · ' + s.name),
+      node('small', '', s.cv.width + ' × ' + s.cv.height),
+      tools,
+    );
+    row.append(thumb, meta);
+    $('list').append(row);
+  });
+  for (const id of ['auto', 'stack', 'reverse']) $(id).disabled = shots.length < 2;
+}
+function move(from, to) {
+  if (from === to) return;
+  const next = shots.slice();
+  next.splice(to, 0, next.splice(from, 1)[0]);
+  rearrange(next);
+}
+function drawSlices() {
+  const w = Math.min(W, 900);
+  $('slices').replaceChildren();
+  slices = [];
+  for (const { s, y, start, h } of layout) {
+    const cv = canvas(w, Math.max(1, Math.round((h * w) / W)));
+    const ctx = draw(cv);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(s.cv, crop[2], start, W, h, 0, 0, cv.width, cv.height);
+    cv.style.height = (100 * h) / H + '%';
+    slices.push(cv);
+    $('slices').append(cv);
+  }
+}
+function resize() {
+  if (!shots.length) return;
+  const width = Math.round(Math.min(W, Math.max(160, $('viewport').clientWidth - 58), 560) * zoom);
+  $('preview').style.width = width + 'px';
+  $('slices').style.height = (width * H) / W + 'px';
+}
+function drawGuides() {
+  $('seams').replaceChildren();
+  $('seams').hidden = !guides || tab === 'mask';
+  for (const [i, j] of joins.entries()) {
+    const button = btn('', () => focusSeam(i), warn(j) ? 'alert' : '');
+    button.style.top = (100 * layout[i + 1].y) / H + '%';
+    button.append(node('span', '', (warn(j) ? '! ' : '') + (i + 1)));
+    button.setAttribute('aria-label', t('Review seam ', '检查接缝 ') + (i + 1));
+    $('seams').append(button);
+  }
+  $('guides').setAttribute('aria-pressed', String(guides && tab !== 'mask'));
+}
+function drawMasks() {
+  const layer = $('masks');
+  layer.replaceChildren();
+  layer.classList.toggle('drawing', tab === 'mask' && paint);
+  for (const r of covers) {
+    const block = node('div');
+    Object.assign(block.style, {
+      left: (100 * r.x) / W + '%',
+      top: (100 * r.y) / H + '%',
+      width: (100 * r.w) / W + '%',
+      height: (100 * r.h) / H + '%',
+    });
+    layer.append(block);
+  }
+}
+function refresh() {
+  measure();
+  drawSlices();
+  resize();
+  drawGuides();
+  drawMasks();
+  $('summary').textContent =
+    W +
+    ' × ' +
+    H +
+    ' px' +
+    (joins.length
+      ? ' · ' + joins.reduce((n, j) => n + j.top + j.bottom, 0) + t(' px trimmed', ' px 已裁掉')
+      : '');
+}
+function render() {
+  renderList();
+  refresh();
+  panel();
+  historyButtons();
+}
+function focusSeam(i) {
+  active = i;
+  tab = 'join';
+  paint = false;
+  guides = true;
+  panel();
+  drawGuides();
+  drawMasks();
+  const view = $('viewport');
+  view.scrollTop = 25 + (layout[i + 1].y / H) * $('preview').offsetHeight - view.clientHeight / 2;
+}
+function zoomTo(z) {
+  const view = $('viewport'),
+    pos = (view.scrollTop + view.clientHeight / 2 - 25) / $('preview').offsetHeight;
+  zoom = z;
+  resize();
+  view.scrollTop = pos * $('preview').offsetHeight + 25 - view.clientHeight / 2;
+  view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
+}
+$('plus').onclick = () => zoomTo(Math.min(4, zoom * 1.25));
+$('minus').onclick = () => zoomTo(Math.max(0.3, zoom / 1.25));
+$('fit').onclick = () => zoomTo(1);
+$('guides').onclick = () => {
+  guides = !guides;
+  if (tab === 'mask') {
+    tab = joins.length ? 'join' : 'crop';
+    paint = false;
+    panel();
+    drawMasks();
+  }
+  drawGuides();
+};
+window.addEventListener('resize', resize);
+for (const name of ['join', 'crop', 'mask'])
+  $(name + 'Tab').onclick = () => {
+    tab = name;
+    paint = name === 'mask';
+    panel();
+    drawGuides();
+    drawMasks();
+  };
+function control(label, value, max, change, anchor) {
+  const section = node('label', 'control'),
+    row = node('div', 'row');
+  const range = node('input'),
+    number = node('input');
+  range.type = 'range';
+  number.type = 'number';
+  for (const el of [number, range]) {
+    el.min = 0;
+    el.max = max;
+    el.step = 1;
+    el.value = value;
+    el.setAttribute('aria-label', label);
+    el.disabled = !!covers.length;
+  }
+  let saved = false;
+  function apply(v) {
+    if (!saved) {
+      remember();
+      saved = true;
+    }
+    number.value = range.value = clamp(Math.round(Number(v) || 0), 0, max);
+    const view = $('viewport'),
+      prior = anchor();
+    change(+number.value);
+    refresh();
+    view.scrollTop += anchor() - prior;
+  }
+  range.oninput = () => apply(range.value);
+  range.onchange = () => panel();
+  number.onchange = () => {
+    apply(number.value);
+    panel();
+  };
+  row.append(node('strong', '', label), number);
+  section.append(row, range);
+  return section;
+}
+const names = {
+  matched: ['Matched', '已匹配'],
+  review: ['Check alignment', '请检查'],
+  duplicate: ['Possible duplicate', '疑似重复'],
+  ambiguous: ['Multiple matches', '多个匹配'],
+  unmatched: ['No clear overlap', '未找到可靠重叠'],
+  manual: ['Manually adjusted', '手动调整'],
+  stack: ['Stacked', '直接堆叠'],
+};
+function panel() {
+  const p = $('panel');
+  p.replaceChildren();
+  for (const name of ['join', 'crop', 'mask'])
+    $(name + 'Tab').setAttribute('aria-pressed', String(tab === name));
+  for (const [i, row] of [...$('list').children].entries())
+    row.classList.toggle('focus', tab === 'join' && (i === active || i === active + 1));
+  if (covers.length && tab !== 'mask')
+    p.append(node('p', 'warning', t('Remove covers to adjust layout.', '调整布局需先清除遮挡。')));
+  if (tab === 'mask') {
+    const toggle = btn(
+      paint ? t('Pause drawing to scroll', '暂停绘制，滚动查看') : t('Draw a cover', '继续绘制'),
+      () => {
+        paint = !paint;
+        panel();
+        drawMasks();
+      },
+      'soft wide',
+    );
+    p.append(
+      node('h3', '', t('Solid covers', '纯色遮挡') + ' · ' + covers.length),
+      node(
+        'p',
+        'fine',
+        t(
+          'Drag over private information. Covers are flattened into the output. Check every page before sharing.',
+          '拖动涂黑隐私区域。导出时遮挡将固定在像素上，分享前请逐页检查。',
+        ),
+      ),
+      toggle,
+    );
+    if (covers.length) {
+      const tools = node('div', 'pair');
+      tools.append(
+        btn(t('Remove last', '移除最后一个'), () => {
+          remember();
+          covers.pop();
+          drawMasks();
+          panel();
+        }),
+        btn(t('Clear covers', '清空遮挡'), () => {
+          remember();
+          covers = [];
+          drawMasks();
+          panel();
+        }),
+      );
+      p.append(tools);
+    }
+    return;
+  }
+  if (tab === 'crop') {
+    const labels = cn ? ['顶部', '底部', '左边', '右边'] : ['Top', 'Bottom', 'Left', 'Right'];
+    const available = [layout[0].h - 4, layout.at(-1).h - 4, W - 24, W - 24];
+    p.append(node('h3', '', t('Outer edges', '整体裁边')));
+    labels.forEach((label, i) =>
+      p.append(
+        control(
+          label + ' · px',
+          crop[i],
+          Math.max(0, crop[i] + available[i]),
+          (v) => (crop[i] = v),
+          () => (i === 0 ? 0 : $('preview').offsetHeight),
+        ),
+      ),
+    );
+    const resetCrop = btn(
+      t('Reset crop', '恢复原始边缘'),
+      () => {
+        remember();
+        crop = [0, 0, 0, 0];
+        render();
+      },
+      'soft wide',
+    );
+    resetCrop.disabled = !!covers.length;
+    p.append(resetCrop);
+    return;
+  }
+  if (!joins.length) {
+    p.append(
+      node('h3', '', t('One image', '单张图片')),
+      node(
+        'p',
+        'fine',
+        t(
+          'Add another shot to join them, or use Export to split this one.',
+          '添加另一张图片进行拼接，或直接导出切片。',
+        ),
+      ),
+    );
+    return;
+  }
+  const j = joins[active],
+    select = node('select');
+  select.setAttribute('aria-label', t('Seam', '接缝'));
+  joins.forEach((it, i) =>
+    select.add(new Option(i + 1 + ' → ' + (i + 2) + '   ·   ' + t(...names[it.state]), i)),
+  );
+  select.value = active;
+  select.onchange = () => focusSeam(+select.value);
+  const issues = joins.filter(warn).length;
+  p.append(
+    node('h3', '', t('Review joins', '检查接缝') + ' · ' + joins.length),
+    select,
+    node('span', 'pill' + (warn(j) ? ' warn' : ''), t(...names[j.state])),
+  );
+  if (warn(j))
+    p.append(
+      node(
+        'p',
+        'warning',
+        j.state === 'review'
+          ? t(
+              'A possible match was applied. Check for missing or repeated lines.',
+              '已应用可能的匹配，请检查是否漏行或重复。',
+            )
+          : t(
+              'Both edges were kept. Check the order or trim manually.',
+              '保留了两张图的边缘。请检查顺序或手动裁剪。',
+            ),
+      ),
+    );
+  const anchor = () => (layout[active + 1].y / H) * $('preview').offsetHeight;
+  for (const [key, index, label] of [
+    ['bottom', active, t('Trim bottom', '裁掉底部')],
+    ['top', active + 1, t('Trim top', '裁掉顶部')],
+  ]) {
+    p.append(
+      control(
+        '#' + (index + 1) + ' · ' + label,
+        j[key],
+        j[key] + layout[index].h - 4,
+        (v) => {
+          j[key] = v;
+          j.state = 'manual';
+        },
+        anchor,
+      ),
+    );
+  }
+  const controls = node('div', 'pair');
+  const keep = btn(t('Keep both', '保留两边'), () => {
+    remember();
+    j.bottom = j.top = 0;
+    j.state = 'stack';
+    render();
+    focusSeam(active);
+  });
+  keep.disabled = !!covers.length;
+  controls.append(keep);
+  if (joins.length > 1)
+    controls.append(btn(t('Next seam', '下一处'), () => focusSeam((active + 1) % joins.length)));
+  p.append(
+    controls,
+    node(
+      'p',
+      'fine',
+      t('Guides are hidden in exports. ', '导出时会隐藏接缝线。') +
+        (issues
+          ? t('Review flagged joins: ', '待确认的接缝数：') + issues
+          : t('Check the preview before exporting.', '导出前请检查预览。')),
+    ),
+  );
+}
+const layer = $('masks');
+let drag = null;
+function point(e) {
+  const r = layer.getBoundingClientRect();
+  return {
+    x: clamp(Math.round(((e.clientX - r.left) / r.width) * W), 0, W),
+    y: clamp(Math.round(((e.clientY - r.top) / r.height) * H), 0, H),
+  };
+}
+layer.onpointerdown = (e) => {
+  if (!paint || drag || e.button !== 0) return;
+  layer.setPointerCapture(e.pointerId);
+  drag = { ...point(e), id: e.pointerId, prev: snapshot() };
+  covers.push({ x: 0, y: 0, w: 0, h: 0 });
+};
+layer.onpointermove = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { x, y } = point(e);
+  covers[covers.length - 1] = {
+    x: Math.min(x, drag.x),
+    y: Math.min(y, drag.y),
+    w: Math.abs(x - drag.x),
+    h: Math.abs(y - drag.y),
+  };
+  drawMasks();
+};
+layer.onpointerup = layer.onpointercancel = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const last = covers.at(-1);
+  if (e.type === 'pointercancel' || last.w < 2 || last.h < 2) covers.pop();
+  else remember(drag.prev);
+  drag = null;
+  panel();
+  drawMasks();
+};
+document.addEventListener('keydown', (e) => {
+  if (drag || $('dialog').open || e.target.tagName === 'INPUT' || !shots.length) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    (e.shiftKey ? $('redo') : $('undo')).click();
+  }
+});
+function pagePlan(format, ratio) {
+  if (format === 'png') return [0, H];
+  const lines = new Float32Array(H);
+  for (const { s, start, h, y } of layout) lines.set(s.info.detail.subarray(start, start + h), y);
+  return SpliceMatch.breaks(lines, Math.max(1, Math.floor(W * (format === 'pdf' ? 842 / 595 : ratio))));
+}
+function renderPage(start, end, scale) {
+  const w = Math.max(1, Math.round(W * scale)),
+    h = Math.max(1, Math.round((end - start) * scale));
+  const cv = canvas(w, h),
+    ctx = draw(cv);
+  const Y = (y) => Math.round(((y - start) * h) / (end - start));
+  ctx.imageSmoothingQuality = 'high';
+  for (const block of layout) {
+    const a = Math.max(start, block.y),
+      b = Math.min(end, block.y + block.h);
+    if (b <= a || Y(b) <= Y(a)) continue;
+    ctx.drawImage(block.s.cv, crop[2], block.start + a - block.y, W, b - a, 0, Y(a), w, Y(b) - Y(a));
+  }
+  ctx.fillStyle = '#10111a';
+  for (const r of covers) {
+    const x = Math.floor((r.x * w) / W),
+      y = Math.floor(((r.y - start) * h) / (end - start));
+    ctx.fillRect(
+      x - 1,
+      y - 1,
+      Math.ceil(((r.x + r.w) * w) / W) - x + 2,
+      Math.ceil(((r.y + r.h - start) * h) / (end - start)) - y + 2,
+    );
+  }
+  return cv;
+}
+async function exportPages(format, plan, scale) {
+  const pages = [];
+  for (let i = 1; i < plan.length; i++) {
+    $('activity').textContent = t('Rendering ', '正在导出 ') + i + ' / ' + (plan.length - 1);
+    await tick();
+    const cv = renderPage(plan[i - 1], plan[i], scale);
+    const blob = await new Promise((resolve) =>
+      cv.toBlob(resolve, format === 'pdf' ? 'image/jpeg' : 'image/png', 0.965),
+    );
+    if (!blob) throw Error(t('Export failed. Try smaller pages.', '导出失败，请改用较小的分页。'));
+    if (format === 'png') {
+      save(blob, 'ScrollSplice.png');
+      cv.width = 1;
+      return;
+    }
+    pages.push({ w: cv.width, h: cv.height, data: new Uint8Array(await blob.arrayBuffer()) });
+    cv.width = 1;
+  }
+  save(format === 'pdf' ? Files.pdf(pages) : Files.zip(pages), 'ScrollSplice.' + format);
+}
+$('export').onclick = () => {
+  const format = node('select'),
+    ratio = node('select'),
+    meta = node('p'),
+    hint = node('p', 'fine'),
+    status = node('p', 'warning');
+  const pages = node('div', 'pages');
+  pages.tabIndex = 0;
+  pages.setAttribute('aria-label', t('Page previews', '分页预览'));
+  format.id = 'format';
+  ratio.id = 'ratio';
+  format.setAttribute('aria-label', t('Format', '格式'));
+  ratio.setAttribute('aria-label', t('Page ratio', '分页比例'));
+  format.add(new Option(t('Long image · PNG', '完整长图 · PNG'), 'png'));
+  format.add(new Option(t('Image set · ZIP of PNGs', '分段长图 · PNG 压缩包'), 'zip'));
+  format.add(new Option(t('Document · A4 PDF', '分页文档 · A4 PDF'), 'pdf'));
+  for (const [name, value] of [
+    ['3 : 4', 4 / 3],
+    ['9 : 16', 16 / 9],
+    ['1 : 1', 1],
+  ])
+    ratio.add(new Option(t('Max page · ', '单页最大比例 · ') + name, value));
+  let plan, scale;
+  const download = btn(
+    '',
+    () => {
+      const type = format.value;
+      $('dialog').close();
+      perform(t('Exporting…', '正在导出…'), () => exportPages(type, plan, scale));
+    },
+    'primary wide',
+  );
+  download.id = 'download';
+  function update() {
+    const type = format.value;
+    ratio.hidden = type !== 'zip';
+    plan = pagePlan(type, +ratio.value);
+    const count = plan.length - 1;
+    pages.replaceChildren();
+    pages.hidden = type === 'png';
+    if (type !== 'png' && count <= 300) {
+      for (let i = 0; i < count; i++) {
+        const frame = node('div', 'page');
+        const h = plan[i + 1] - plan[i];
+        const scale = Math.min(1, 220 / W);
+        const thumb = renderPage(plan[i], plan[i + 1], scale);
+        frame.append(thumb, node('small', '', String(i + 1) + ' · ' + h + ' px'));
+        pages.append(frame);
+      }
+    }
+    scale = type === 'png' ? Math.min(1, 15990 / H, Math.sqrt(15980000 / W / H)) : 1;
+    meta.textContent =
+      type === 'png'
+        ? Math.round(W * scale) + ' × ' + Math.round(H * scale) + ' px'
+        : count + t(' pages · ', ' 页 · ') + W + t(' px wide', ' px 宽');
+    if (scale < 1)
+      meta.textContent += t(
+        ' · Reduced to fit the canvas. Use pages for full resolution.',
+        ' · 已缩小以适应画布，可用分页保留原始拼接分辨率。',
+      );
+    const review = joins.filter(warn).length;
+    status.hidden = !review;
+    status.textContent =
+      review +
+      t(' uncertain joins. Check the seams before sharing.', ' 处接缝需要确认，请在分享前仔细查看。');
+    hint.textContent =
+      (type === 'png'
+        ? ''
+        : t('Breaks favor quiet rows but may cross text. ', '分页优先选择空白行，仍有可能截断文字。')) +
+      t('Guides are omitted. Solid covers: ', '导出不包含接缝线。已应用遮挡数量：') +
+      covers.length;
+    download.textContent = t('Download ', '下载 ') + type.toUpperCase();
+    download.disabled = count > 300;
+    if (count > 300)
+      hint.textContent = t(
+        'More than 300 pages. Use a taller ratio or crop less.',
+        '超过 300 页，请增大单页高度或减少裁剪。',
+      );
+  }
+  format.onchange = ratio.onchange = update;
+  update();
+  modal(t('Export your scroll', '导出长图'), format, ratio, meta, pages, status, hint, download);
+};
+translate();</script>
+</body></html>
